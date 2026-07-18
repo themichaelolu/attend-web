@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OnboardingView } from "./OnboardingView";
 import type { OnboardingController } from "@/controllers/onboarding/useOnboardingController";
@@ -16,7 +16,7 @@ function makeCtrl(overrides: Partial<OnboardingController> = {}): OnboardingCont
     email: "",
     setEmail: vi.fn(),
     emailValid: false,
-    profile: { name: "", username: "", avatarHue: 142 },
+    profile: { name: "", username: "", avatarHue: 142, avatarPhoto: null },
     patchProfile: vi.fn(),
     usernameStatus: "empty",
     profileValid: false,
@@ -151,6 +151,34 @@ describe("OnboardingView — profile step", () => {
     await userEvent.type(screen.getByLabelText("Display name"), "X");
     await userEvent.click(screen.getByLabelText("Avatar color 200"));
     expect(ctrl.patchProfile).toHaveBeenCalled();
+  });
+
+  it("reads a chosen photo file and patches avatarPhoto with a data URL", async () => {
+    const ctrl = makeCtrl({ step: "profile", stepIdx: 2 });
+    render(<OnboardingView ctrl={ctrl} />);
+    const file = new File(["binary"], "me.png", { type: "image/png" });
+    await userEvent.upload(screen.getByLabelText("Profile photo upload"), file);
+    await waitFor(() =>
+      expect(ctrl.patchProfile).toHaveBeenCalledWith(
+        expect.objectContaining({ avatarPhoto: expect.stringMatching(/^data:image\/png/) }),
+      ),
+    );
+  });
+
+  it("offers removing the photo once one is set", async () => {
+    const ctrl = makeCtrl({
+      step: "profile",
+      stepIdx: 2,
+      profile: {
+        name: "Ada",
+        username: "ada",
+        avatarHue: 142,
+        avatarPhoto: "data:image/png;base64,AAAA",
+      },
+    });
+    render(<OnboardingView ctrl={ctrl} />);
+    await userEvent.click(screen.getByRole("button", { name: /remove photo/i }));
+    expect(ctrl.patchProfile).toHaveBeenCalledWith({ avatarPhoto: null });
   });
 });
 

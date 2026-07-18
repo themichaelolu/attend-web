@@ -7,6 +7,7 @@ export interface OnboardingDraft {
   name: string;
   username: string;
   avatarHue: number;
+  avatarPhoto?: string | null;
   interests: string[];
 }
 
@@ -53,6 +54,7 @@ export async function completeOnboarding(draft: OnboardingDraft): Promise<User> 
     name: draft.name,
     username: normalizeUsername(draft.username),
     avatarHue: draft.avatarHue,
+    avatarPhoto: draft.avatarPhoto,
     interests: draft.interests,
   });
 }

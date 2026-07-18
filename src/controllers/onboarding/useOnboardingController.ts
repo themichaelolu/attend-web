@@ -27,6 +27,7 @@ export interface OnboardingProfileState {
   name: string;
   username: string;
   avatarHue: number;
+  avatarPhoto: string | null;
 }
 
 export function useOnboardingController({ inviteEventId }: { inviteEventId?: string | null }) {
@@ -46,6 +47,7 @@ export function useOnboardingController({ inviteEventId }: { inviteEventId?: str
     name: "",
     username: "",
     avatarHue: 142,
+    avatarPhoto: null,
   });
   const [interests, setInterests] = useState<Set<string>>(() => new Set());
 
@@ -61,6 +63,7 @@ export function useOnboardingController({ inviteEventId }: { inviteEventId?: str
         name: profile.name,
         username: profile.username,
         avatarHue: profile.avatarHue,
+        avatarPhoto: profile.avatarPhoto,
         interests: [...interests],
       }),
     onSuccess: () => {

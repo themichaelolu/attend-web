@@ -15,6 +15,7 @@ export interface OnboardingProfile {
   name: string;
   username: string;
   avatarHue: number;
+  avatarPhoto?: string | null;
   interests: string[];
 }
 
@@ -29,7 +30,11 @@ export async function saveOnboarding(profile: OnboardingProfile): Promise<User> 
   const name = profile.name.trim();
   ME.name = name;
   ME.handle = `@${profile.username.toLowerCase()}`;
-  ME.avatar = { hue: profile.avatarHue, initial: (name[0] || "A").toUpperCase() };
+  ME.avatar = {
+    hue: profile.avatarHue,
+    initial: (name[0] || "A").toUpperCase(),
+    ...(profile.avatarPhoto ? { photo: profile.avatarPhoto } : {}),
+  };
 
   USER_INTERESTS.clear();
   profile.interests.forEach((i) => USER_INTERESTS.add(i));

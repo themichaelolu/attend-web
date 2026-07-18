@@ -87,4 +87,18 @@ describe("completeOnboarding", () => {
     expect(me.name).toBe("Priya Nair");
     expect(getInterests()).toEqual(interests);
   });
+
+  it("persists an uploaded photo onto the avatar when provided", async () => {
+    const photo = "data:image/png;base64,AAAA";
+    const user = await completeOnboarding(makeDraft({ username: "hasphoto", avatarPhoto: photo }));
+    expect(user.avatar.photo).toBe(photo);
+
+    const me = await getCurrentUser();
+    expect(me.avatar.photo).toBe(photo);
+  });
+
+  it("leaves the avatar photo undefined when none is provided", async () => {
+    const user = await completeOnboarding(makeDraft({ username: "nophoto", avatarPhoto: null }));
+    expect(user.avatar.photo).toBeUndefined();
+  });
 });

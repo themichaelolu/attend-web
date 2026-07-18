@@ -9,7 +9,21 @@ interface AvatarProps {
 
 export function Avatar({ user, size = 32, ring = false, className }: AvatarProps) {
   if (!user) return null;
-  const { hue, initial } = user.avatar;
+  const { hue, initial, photo } = user.avatar;
+  const shadow = ring ? "0 0 0 2px var(--bg), 0 0 0 3px var(--ink-12)" : "none";
+
+  if (photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- data-URL upload, not a remote asset next/image can optimize
+      <img
+        src={photo}
+        alt={initial}
+        className={`shrink-0 rounded-full object-cover ${className ?? ""}`}
+        style={{ width: size, height: size, boxShadow: shadow }}
+      />
+    );
+  }
+
   return (
     <div
       className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${className ?? ""}`}
@@ -19,7 +33,7 @@ export function Avatar({ user, size = 32, ring = false, className }: AvatarProps
         fontSize: size * 0.42,
         fontFamily: "var(--font-ui)",
         background: `linear-gradient(135deg, oklch(78% 0.12 ${hue}), oklch(64% 0.14 ${(hue + 30) % 360}))`,
-        boxShadow: ring ? "0 0 0 2px var(--bg), 0 0 0 3px var(--ink-12)" : "none",
+        boxShadow: shadow,
       }}
     >
       {initial}
