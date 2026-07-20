@@ -46,6 +46,14 @@ export const FRIENDS: User[] = [
   { id: "u10", name: "Dev Patel", handle: "@dev", avatar: { hue: 340, initial: "D" } },
 ];
 
+// Usernames the onboarding flow reports as already claimed, so the availability
+// check has something to reject. Lowercase, no leading "@".
+export const TAKEN_USERNAMES = ["maya", "admin", "attend", "theo"];
+
+// Interests the viewer picks during onboarding, used later to tune Discover.
+// Module-level so the choice survives navigation within a client session.
+export const USER_INTERESTS = new Set<string>();
+
 export const USERS: User[] = [ME, ...FRIENDS];
 
 export function findUser(id: string): User | undefined {

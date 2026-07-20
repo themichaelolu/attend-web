@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { CreateEventModal } from "@/views/create-event/CreateEventModal";
+import { useIsOnboarded } from "@/hooks/useIsOnboarded";
 import type { User } from "@/models/user.model";
 
 interface AppShellClientProps {
@@ -13,7 +15,21 @@ interface AppShellClientProps {
 }
 
 export function AppShellClient({ me, hostingHint, children }: AppShellClientProps) {
+  const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
+
+  // First-visit gate: send anyone who hasn't finished onboarding to /welcome.
+  // The status reads `false` during SSR and the first client paint, so the app
+  // shell renders a blank surface (never a flash of content) until either the
+  // status resolves to onboarded or the redirect fires.
+  const onboarded = useIsOnboarded();
+  useEffect(() => {
+    if (!onboarded) router.replace("/welcome");
+  }, [onboarded, router]);
+
+  if (!onboarded) {
+    return <div style={{ minHeight: "100dvh", background: "var(--bg)" }} />;
+  }
 
   return (
     <div className="flex h-dvh">
