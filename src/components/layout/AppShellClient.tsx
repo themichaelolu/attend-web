@@ -18,13 +18,14 @@ export function AppShellClient({ me, hostingHint, children }: AppShellClientProp
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
 
-  // First-visit gate: send anyone who hasn't finished onboarding to /welcome.
-  // The status reads `false` during SSR and the first client paint, so the app
-  // shell renders a blank surface (never a flash of content) until either the
-  // status resolves to onboarded or the redirect fires.
+  // First-visit gate: send anyone who hasn't finished onboarding to the
+  // marketing landing page, which is the front of the funnel (/landing →
+  // /welcome → app). The status reads `false` during SSR and the first client
+  // paint, so the app shell renders a blank surface (never a flash of content)
+  // until either the status resolves to onboarded or the redirect fires.
   const onboarded = useIsOnboarded();
   useEffect(() => {
-    if (!onboarded) router.replace("/welcome");
+    if (!onboarded) router.replace("/landing");
   }, [onboarded, router]);
 
   if (!onboarded) {

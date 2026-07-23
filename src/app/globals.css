@@ -83,3 +83,44 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* ── Landing page (marketing) ───────────────────────────────────────────
+   Scoped to /landing, which runs its own brand tokens. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    gap: 14px !important;
+  }
+  .nav-links a:nth-child(1),
+  .nav-links a:nth-child(2) {
+    display: none;
+  }
+  .collage-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .collage-grid > div {
+    grid-column: span 2 / span 2 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
